@@ -51,14 +51,14 @@ impl Filter {
     fn matches(&self, request: &Request) -> Result<bool, Box<dyn Error>> {
         let mut context = ExecutionContext::new(&self.scheme);
         let method = request.method();
-        let method = method.to_str().unwrap_or_default();
+        let method = str::from_utf8(&method).unwrap_or_default();
         debug!("Setting method: {method}");
         context
             .set_field_value_from_name("http.method", method)
             .expect("Failed to set method");
 
         if let Some(agent) = request.header.get(b"User-Agent") {
-            let agent = agent.to_string();
+            let agent = String::from_utf8_lossy(&agent).into_owned();
             debug!("Setting User-Agent: {agent}");
             context
                 .set_field_value_from_name("http.ua", agent)
@@ -72,10 +72,10 @@ impl Filter {
         if let Some(authority) = request
             .header
             .get(b"Host")
-            .and_then(|h| Authority::from_str(h.to_str().unwrap_or_default()).ok())
+            .and_then(|h| Authority::from_str(str::from_utf8(&h).unwrap_or_default()).ok())
         {
             let host = authority.host().to_string();
-            debug!("Setting Host: {}", &host);
+            debug!("Setting Host: {}", host);
             context
                 .set_field_value_from_name("http.host", host)
                 .expect("Failed to set Host");
@@ -86,14 +86,14 @@ impl Filter {
         }
 
         let version = request.version();
-        let version = version.to_str().unwrap_or_default();
+        let version = str::from_utf8(&version).unwrap_or_default();
         debug!("Setting HTTP version: {version}");
         context
             .set_field_value_from_name("http.version", version)
             .expect("Failed to set HTTP version");
 
         let source_addr = request.source_addr();
-        let source_addr = source_addr.to_str().unwrap_or_default();
+        let source_addr = str::from_utf8(&source_addr).unwrap_or_default();
         if let Ok(addr) = SocketAddr::from_str(source_addr) {
             debug!("Setting source address: {addr:?}");
             context
@@ -116,7 +116,7 @@ impl Filter {
         }
 
         let uri = request.uri();
-        let path = uri.to_str().unwrap_or_default();
+        let path = str::from_utf8(&uri).unwrap_or_default();
         debug!("Setting path: {path}");
         context
             .set_field_value_from_name("http.path", path)
@@ -335,11 +335,14 @@ impl Guest for Plugin {
         if let Some(filter) = &self.filter {
             match filter.matches(request) {
                 Ok(true) => {
-                    debug!("Request {:?} matches filter", request.uri().to_str());
+                    debug!(
+                        "Request {:?} matches filter",
+                        str::from_utf8(&request.uri())
+                    );
                 }
                 Ok(false) => {
                     let uri = request.uri();
-                    let uri = uri.to_str();
+                    let uri = str::from_utf8(&uri);
                     debug!("Request {uri:?} does not match filter, skipping...");
                     return proceed;
                 }
@@ -353,7 +356,7 @@ impl Guest for Plugin {
             let accept_header = request
                 .header
                 .get(b"Accept")
-                .map(|v| v.to_string())
+                .map(|v| String::from_utf8_lossy(&v).into_owned())
                 .unwrap_or("".to_string());
             match pages.send_page(&accept_header, response) {
                 Ok(_) => {
