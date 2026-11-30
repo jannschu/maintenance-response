@@ -15,7 +15,7 @@ log = "0.4.27"
 mediatype = "0.21.0"
 serde = { version = "1.0.219", features = ["serde_derive"] }
 serde_json = "1.0.140"
-wirefilter-engine = { git = "https://github.com/cloudflare/wirefilter.git", rev = "f656cc5c04bc112977d949b6afd48c5ebe426ece", features = [
+wirefilter-engine = { git = "https://github.com/cloudflare/wirefilter.git", rev = "a101f7c0fc60012803ee23432b5514644d9fbe4f", features = [
   "regex",
 ] }
 
