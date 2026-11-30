@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.8](https://github.com/jannschu/maintenance-response/compare/v0.1.7...v0.1.8) (2026-11-30)
+
+
+### Bug Fixes
+
+* **deps:** update dependencies ([5e3124a](https://github.com/jannschu/maintenance-response/commit/5e3124a956c23d686a0ff1c963e45f28bd0d3c0c))
+
 ## [0.1.7](https://github.com/jannschu/maintenance-response/compare/v0.1.6...v0.1.7) (2026-04-08)
 
 
